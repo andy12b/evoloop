@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EvoLoop v2 – EvoDigiline</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg:          #09090e;
+  --surface:     #111118;
+  --surface2:    #18181f;
+  --surface3:    #1f1f28;
+  --border:      #252530;
+  --border2:     #30303e;
+  --accent:      #ff6b2b;
+  --accent2:     #ff8f5e;
+  --accent-dim:  rgba(255,107,43,0.12);
+  --accent-glow: rgba(255,107,43,0.25);
+  --green:       #27c96a;
+  --green-dim:   rgba(39,201,106,0.12);
+  --red:         #e74c3c;
+  --red-dim:     rgba(231,76,60,0.12);
+  --yellow:      #f0b429;
+  --yellow-dim:  rgba(240,180,41,0.12);
+  --blue:        #4a9eff;
+  --text:        #e4e4ee;
+  --text2:       #7a7a92;
+  --text3:       #4a4a5a;
+  --mono:        'JetBrains Mono', monospace;
+  --sans:        'DM Sans', sans-serif;
+  --r:           10px;
+  --r2:          14px;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 14px; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ═══════════════ SCROLLBAR ═══════════════ */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+/* ═══════════════ HEADER ═══════════════ */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 28px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.logo-svg-wrap {
+  width: 44px;
+  height: 48px;
+  flex-shrink: 0;
+}
+.logo-text { line-height: 1.1; }
+.logo-app {
+  font-family: var(--mono);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.5px;
+}
+.logo-app span { color: var(--accent); }
+.logo-brand {
+  font-size: 10px;
+  color: var(--text2);
+  font-family: var(--mono);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.badge {
+  background: var(--accent-dim);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-family: var(--mono);
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* ═══════════════ LAYOUT ═══════════════ */
+.main {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  min-height: calc(100vh - 81px);
+}
+.left {
+  padding: 24px 28px;
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+}
+.right {
+  background: var(--surface);
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ═══════════════ SECTION ═══════════════ */
+.section { margin-bottom: 22px; }
+.section-title {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 2.5px;
+  color: var(--accent);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title::before {
+  content: '';
+  width: 6px; height: 6px;
+  background: var(--accent);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* ═══════════════ UPLOAD ZONE ═══════════════ */
+.upload-zone {
+  border: 2px dashed var(--border2);
+  border-radius: var(--r2);
+  padding: 32px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.25s;
+  background: var(--surface);
+  position: relative;
+}
+.upload-zone:hover, .upload-zone.dragover {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+.upload-icon { font-size: 32px; margin-bottom: 10px; }
+.upload-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.upload-sub { font-size: 12px; color: var(--text2); }
+.upload-sub strong { color: var(--text); }
+.upload-badge {
+  display: inline-block;
+  margin-top: 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--text2);
+}
+#fileInput { display: none; }
+
+/* ═══════════════ SETTINGS ═══════════════ */
+.settings-accordion {}
+.acc-group {
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+.acc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 16px;
+  background: var(--surface);
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s;
+}
+.acc-header:hover { background: var(--surface2); }
+.acc-title {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.acc-icon { font-size: 15px; }
+.acc-chevron {
+  color: var(--text2);
+  font-size: 12px;
+  transition: transform 0.2s;
+}
+.acc-group.open .acc-chevron { transform: rotate(180deg); }
+.acc-body {
+  display: none;
+  padding: 16px;
+  background: var(--surface2);
+  border-top: 1px solid var(--border);
+}
+.acc-group.open .acc-body { display: block; }
+
+.cg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.cg.cols3 { grid-template-columns: 1fr 1fr 1fr; }
+.ctrl {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px;
+}
+.ctrl.full { grid-column: 1 / -1; }
+.ctrl label {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text2);
+  margin-bottom: 7px;
+  font-family: var(--mono);
+}
+.ctrl input[type="number"], .ctrl select {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 8px 10px;
+  border-radius: 7px;
+  font-family: var(--mono);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s;
+  -moz-appearance: textfield;
+}
+.ctrl input::-webkit-outer-spin-button,
+.ctrl input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.ctrl input:focus, .ctrl select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+.ctrl .unit { font-size: 10px; color: var(--text2); margin-top: 4px; font-family: var(--mono); }
+.ctrl .hint { font-size: 10px; color: var(--text3); margin-top: 5px; line-height: 1.4; }
+.ctrl .warn { font-size: 10px; color: var(--yellow); margin-top: 5px; }
+.dual-input { display: flex; gap: 6px; }
+.dual-input input { flex: 1; }
+.dual-label { display: flex; gap: 6px; font-size: 9px; color: var(--text3); margin-top: 3px; font-family: var(--mono); }
+.dual-label span { flex: 1; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* Range */
+.range-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+input[type="range"] {
+  flex: 1;
+  -webkit-appearance: none;
+  background: var(--border2);
+  height: 4px;
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+.range-val {
+  font-family: var(--mono);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent);
+  min-width: 42px;
+  text-align: right;
+}
+.loop-inf { font-size: 10px; color: var(--text2); margin-top: 4px; font-family: var(--mono); }
+
+/* Toggle */
+.toggle-list { display: flex; flex-direction: column; gap: 6px; }
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.toggle-row:last-child { border-bottom: none; }
+.toggle-label { font-size: 12px; color: var(--text); }
+.toggle-sub { font-size: 10px; color: var(--text2); margin-top: 1px; }
+.toggle {
+  position: relative;
+  width: 40px; height: 22px;
+  flex-shrink: 0;
+}
+.toggle input { display: none; }
+.toggle .slider {
+  position: absolute;
+  inset: 0;
+  background: var(--border2);
+  border-radius: 11px;
+  cursor: pointer;
+  transition: 0.25s;
+}
+.toggle .slider::before {
+  content: '';
+  position: absolute;
+  width: 16px; height: 16px;
+  background: #fff;
+  border-radius: 50%;
+  top: 3px; left: 3px;
+  transition: 0.25s;
+}
+.toggle input:checked + .slider { background: var(--accent); }
+.toggle input:checked + .slider::before { transform: translateX(18px); }
+
+/* ═══════════════ PROCESS BUTTON ═══════════════ */
+.btn-process {
+  width: 100%;
+  padding: 14px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--r2);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-process:hover:not(:disabled) {
+  background: var(--accent2);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(255,107,43,0.3);
+}
+.btn-process:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* ═══════════════ LOG ═══════════════ */
+.log {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px 14px;
+  max-height: 180px;
+  overflow-y: auto;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.9;
+  color: var(--text2);
+}
+.log .l-ok   { color: var(--green); }
+.log .l-warn { color: var(--yellow); }
+.log .l-err  { color: var(--red); }
+.log .l-info { color: var(--accent); }
+.log .l-ts   { color: var(--text3); margin-right: 6px; }
+
+/* ═══════════════ STATS ═══════════════ */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.stat-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px;
+  text-align: center;
+}
+.stat-val {
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+}
+.stat-val.small { font-size: 16px; }
+.stat-label {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text2);
+  margin-top: 4px;
+  font-family: var(--mono);
+}
+
+/* ═══════════════ QUEUE ═══════════════ */
+.queue-list { display: flex; flex-direction: column; gap: 8px; }
+.queue-empty {
+  text-align: center;
+  padding: 30px 20px;
+  color: var(--text3);
+  font-size: 12px;
+  border: 1px dashed var(--border);
+  border-radius: var(--r);
+}
+.queue-item {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.queue-item:hover { border-color: var(--border2); }
+.queue-item.status-ready  { border-color: rgba(39,201,106,0.3); }
+.queue-item.status-error  { border-color: rgba(231,76,60,0.3); }
+.queue-item.status-processing { border-color: rgba(255,107,43,0.4); }
+.qi-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 12px 8px;
+}
+.qi-drag {
+  color: var(--text3);
+  cursor: grab;
+  font-size: 16px;
+  margin-top: 1px;
+  padding: 2px;
+  flex-shrink: 0;
+}
+.qi-drag:active { cursor: grabbing; }
+.qi-info { flex: 1; min-width: 0; }
+.qi-name {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 4px;
+}
+.qi-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.qi-tag {
+  font-family: var(--mono);
+  font-size: 9px;
+  padding: 2px 7px;
+  border-radius: 8px;
+  background: var(--surface3);
+  color: var(--text2);
+  border: 1px solid var(--border);
+}
+.qi-tag.accent { background: var(--accent-dim); color: var(--accent); border-color: transparent; }
+.qi-tag.green  { background: var(--green-dim);  color: var(--green);  border-color: transparent; }
+.qi-tag.red    { background: var(--red-dim);    color: var(--red);    border-color: transparent; }
+.qi-tag.yellow { background: var(--yellow-dim); color: var(--yellow); border-color: transparent; }
+.qi-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.qi-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text2);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  transition: all 0.15s;
+  font-family: var(--mono);
+  line-height: 1;
+}
+.qi-btn:hover { background: var(--surface3); color: var(--text); border-color: var(--border2); }
+.qi-btn.danger:hover { background: var(--red-dim); color: var(--red); border-color: var(--red); }
+.qi-btn.download:hover { background: var(--green-dim); color: var(--green); border-color: var(--green); }
+
+/* Progress bar on processing items */
+.qi-progress {
+  height: 2px;
+  background: var(--accent);
+  width: 0%;
+  transition: width 0.3s;
+}
+.queue-item.status-processing .qi-progress { animation: progress-pulse 1.5s ease-in-out infinite; }
+@keyframes progress-pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.4; }
+  100% { opacity: 1; }
+}
+
+/* ═══════════════ DOWNLOAD BUTTONS ═══════════════ */
+.btn-dl-all {
+  width: 100%;
+  padding: 12px;
+  background: var(--green);
+  color: #fff;
+  border: none;
+  border-radius: var(--r);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+.btn-dl-all:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+.btn-dl-all:disabled { opacity: 0.35; cursor: not-allowed; }
+
+
+/* ═══════════════ MODAL ═══════════════ */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--r2);
+  width: 90%;
+  max-width: 700px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.modal-title {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+.modal-close {
+  background: none;
+  border: none;
+  color: var(--text2);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px;
+  line-height: 1;
+  border-radius: 4px;
+}
+.modal-close:hover { color: var(--text); background: var(--surface2); }
+.modal-body {
+  padding: 20px 22px;
+  overflow-y: auto;
+  flex: 1;
+}
+.modal-footer {
+  padding: 14px 22px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+.btn { padding: 9px 18px; border-radius: 8px; font-family: var(--mono); font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid transparent; transition: all 0.2s; text-transform: uppercase; letter-spacing: 1px; }
+.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-primary:hover { background: var(--accent2); }
+.btn-secondary { background: var(--surface2); color: var(--text); border-color: var(--border); }
+.btn-secondary:hover { background: var(--surface3); }
+
+/* G-code preview */
+.gcode-preview {
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 14px;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.8;
+  overflow-x: auto;
+  white-space: pre;
+  max-height: 400px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+}
+.gcode-preview .gc-comment { color: var(--text3); }
+.gcode-preview .gc-cmd    { color: var(--blue); }
+.gcode-preview .gc-inject { background: rgba(255,107,43,0.08); }
+.gcode-preview .gc-section { color: var(--accent); font-weight: 700; }
+
+/* Edit modal settings */
+.edit-modal-cg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.edit-modal-ctrl { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+.edit-modal-ctrl label { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text2); margin-bottom: 6px; font-family: var(--mono); }
+.edit-modal-ctrl input { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 7px 9px; border-radius: 6px; font-family: var(--mono); font-size: 12px; outline: none; -moz-appearance: textfield; }
+.edit-modal-ctrl input::-webkit-outer-spin-button, .edit-modal-ctrl input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.edit-modal-ctrl input:focus { border-color: var(--accent); }
+.edit-modal-ctrl .unit { font-size: 9px; color: var(--text3); margin-top: 3px; font-family: var(--mono); }
+
+/* Sortable ghost */
+.sortable-ghost { opacity: 0.3; }
+.sortable-drag { opacity: 0.9; box-shadow: 0 8px 30px rgba(0,0,0,0.4); }
+
+/* ═══════════════ RESPONSIVE ═══════════════ */
+@media (max-width: 820px) {
+  .main { grid-template-columns: 1fr; }
+  .left { border-right: none; border-bottom: 1px solid var(--border); }
+  .right { min-height: auto; }
+  .cg { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-svg-wrap">
+      <!-- EvoDigiline logo SVG - diamond + symbol -->
+      <svg viewBox="0 0 54.34 60.58" width="44" height="48" xmlns="http://www.w3.org/2000/svg">
+        <!-- Black parts -->
+        <polygon points="49.335,47.262 44.305,51.472 29.088,38.732 34.121,34.525" fill="#e4e4ee"/>
+        <polygon points="41.212,56.372 36.183,60.582 5.03,34.502 5.03,34.502 0.0,30.292 0.001,30.291 5.03,26.081 36.183,0.0 41.212,4.211 10.06,30.291" fill="#e4e4ee"/>
+        <polygon points="49.237,30.501 44.207,34.712 39.053,30.396 44.082,26.186" fill="#e4e4ee"/>
+        <polygon points="44.305,9.32 49.335,13.531 34.121,26.267 29.092,22.057" fill="#e4e4ee"/>
+        <!-- Red diamond -->
+        <polygon points="19.131,30.397 29.092,38.736 39.053,30.397 29.092,22.057" fill="#ff6b2b"/>
+      </svg>
+    </div>
+    <div class="logo-text">
+      <div class="logo-app">Evo<span>Loop</span> <span style="font-size:12px;color:var(--text2);font-weight:400">v2</span></div>
+      <div class="logo-brand">EvoDigiline · Print Farm Automation</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="badge">∞ UNLIMITED LOOPS</div>
+  </div>
+</div>
+
+<!-- ═══ MAIN ═══ -->
+<div class="main">
+
+  <!-- ═══ LEFT PANEL ═══ -->
+  <div class="left">
+
+    <!-- Upload -->
+    <div class="section">
+      <div class="section-title">Încarcă G-code</div>
+      <div class="upload-zone" id="dropZone">
+        <div class="upload-icon">📦</div>
+        <div class="upload-title">Drop <strong>.gcode.3mf</strong> sau click pentru browse</div>
+        <div class="upload-sub">Export din Bambu Studio → File → Export plate sliced file</div>
+        <div class="upload-badge">Acceptă multiple fișiere simultan</div>
+        <input type="file" id="fileInput" accept=".3mf" multiple>
+      </div>
+    </div>
+
+    <!-- Settings Accordion -->
+    <div class="section">
+      <div class="section-title">Setări Globale</div>
+      <div class="settings-accordion">
+
+        <!-- Loop Settings -->
+        <div class="acc-group open">
+          <div class="acc-header" onclick="toggleAcc(this)">
+            <div class="acc-title"><span class="acc-icon">🔄</span> Loop & Cooldown</div>
+            <span class="acc-chevron">▼</span>
+          </div>
+          <div class="acc-body">
+            <div class="cg">
+              <div class="ctrl full">
+                <label>Număr Loops</label>
+                <div class="range-row">
+                  <input type="range" id="loopCount" min="1" max="100" value="5" oninput="updateLoopVal(this)">
+                  <div class="range-val" id="loopVal">5</div>
+                </div>
+                <div class="loop-inf">Trage până la 100 sau introduce manual: <input type="number" id="loopCountNum" value="5" min="1" max="9999" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:3px 7px;border-radius:5px;font-family:var(--mono);font-size:12px;width:65px;outline:none;" oninput="syncLoopNum(this)"> loops</div>
+              </div>
+              <div class="ctrl">
+                <label>Cooldown Temp</label>
+                <input type="number" id="cooldownTemp" value="25" min="15" max="40" step="1">
+                <div class="unit">°C (bed)</div>
+                <div class="hint">PLA pe textured PEI: 20-25°C</div>
+              </div>
+              <div class="ctrl">
+                <label>First Layer Flow</label>
+                <input type="number" id="firstLayerFlow" value="80" min="50" max="100" step="5">
+                <div class="unit">% (M221)</div>
+                <div class="hint">Aderență redusă → piese se detașează mai ușor</div>
+              </div>
+            </div>
+            <div class="ctrl full" style="margin-top:12px;">
+              <label>Opțiuni Fan</label>
+              <div class="toggle-list">
+                <div class="toggle-row">
+                  <div>
+                    <div class="toggle-label">Fan de răcire (P2 + P3)</div>
+                    <div class="toggle-sub">Activat în cooldown pentru răcire mai rapidă</div>
+                  </div>
+                  <label class="toggle"><input type="checkbox" id="coolFan" checked><div class="slider"></div></label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bend Settings -->
+        <div class="acc-group open">
+          <div class="acc-header" onclick="toggleAcc(this)">
+            <div class="acc-title"><span class="acc-icon">↕️</span> Bending Plăcii</div>
+            <span class="acc-chevron">▼</span>
+          </div>
+          <div class="acc-body">
+            <div class="cg">
+              <div class="ctrl">
+                <label>Cicluri Bend</label>
+                <input type="number" id="bendCycles" value="6" min="0" max="20" step="1">
+                <div class="unit">up/down strokes</div>
+                <div class="hint">Placa flexează pentru a rupe adeziunea. 6 default.</div>
+              </div>
+              <div class="ctrl">
+                <label>Bend Z Sus / Jos</label>
+                <div class="dual-input">
+                  <input type="number" id="bendUp" value="235" min="200" max="256" step="5">
+                  <input type="number" id="bendDown" value="200" min="150" max="230" step="5">
+                </div>
+                <div class="dual-label"><span>Sus (mm)</span><span>Jos (mm)</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Push / Sweep Settings -->
+        <div class="acc-group open">
+          <div class="acc-header" onclick="toggleAcc(this)">
+            <div class="acc-title"><span class="acc-icon">🧹</span> Push & Sweep</div>
+            <span class="acc-chevron">▼</span>
+          </div>
+          <div class="acc-body">
+            <div class="cg">
+              <div class="ctrl">
+                <label>Push Height</label>
+                <input type="number" id="pushHeight" value="2" min="0.5" max="250" step="0.5">
+                <div class="unit">mm deasupra patului</div>
+                <div class="hint">Sub înălțimea piesei! Pentru 2.2mm: max 1.5-1.8mm</div>
+              </div>
+              <div class="ctrl">
+                <label>Sweep Step X</label>
+                <input type="number" id="sweepStep" value="30" min="10" max="50" step="5">
+                <div class="unit">mm între pasaje</div>
+              </div>
+              <div class="ctrl">
+                <label>Viteză Sweep Lent</label>
+                <input type="number" id="sweepSlow" value="3000" min="1000" max="10000" step="500">
+                <div class="unit">mm/min (F)</div>
+              </div>
+              <div class="ctrl">
+                <label>Viteză Sweep Rapid</label>
+                <input type="number" id="sweepFast" value="12000" min="3000" max="20000" step="1000">
+                <div class="unit">mm/min (F)</div>
+              </div>
+              <div class="ctrl">
+                <label>Sweep X Start / End</label>
+                <div class="dual-input">
+                  <input type="number" id="sweepXStart" value="220" min="100" max="250" step="10">
+                  <input type="number" id="sweepXEnd" value="30" min="0" max="100" step="10">
+                </div>
+                <div class="dual-label"><span>Start mm</span><span>End mm</span></div>
+              </div>
+              <div class="ctrl">
+                <label>Opțiuni Sweep</label>
+                <div class="toggle-list">
+                  <div class="toggle-row" style="padding:5px 0;border-bottom:1px solid var(--border);">
+                    <div class="toggle-label" style="font-size:11px;">Central sweeps</div>
+                    <label class="toggle"><input type="checkbox" id="centralSweep" checked><div class="slider"></div></label>
+                  </div>
+                  <div class="toggle-row" style="padding:5px 0;border-bottom:none;">
+                    <div class="toggle-label" style="font-size:11px;">Double sweep (lent + rapid)</div>
+                    <label class="toggle"><input type="checkbox" id="doubleSweep" checked><div class="slider"></div></label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Process Button -->
+    <div class="section">
+      <button class="btn-process" id="btnProcessAll" onclick="processAll()">
+        <span>⚡</span> Procesează Toate Fișierele
+      </button>
+    </div>
+
+    <!-- Log -->
+    <div class="section">
+      <div class="section-title">Log Procesare</div>
+      <div class="log" id="log">
+        <span class="l-info">▶ EvoLoop v2 gata. Încarcă fișiere .gcode.3mf pentru a începe.</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══ RIGHT PANEL ═══ -->
+  <div class="right">
+
+    <!-- Stats -->
+    <div>
+      <div class="section-title" style="margin-bottom:10px;">Statistici</div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-val" id="statTotalLoops">0</div>
+          <div class="stat-label">Total Loops</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statFiles">0</div>
+          <div class="stat-label">Fișiere</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val small" id="statTime">—</div>
+          <div class="stat-label">Timp Estimat</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statReady">0</div>
+          <div class="stat-label">Gata Download</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Queue -->
+    <div style="flex:1;">
+      <div class="section-title" style="margin-bottom:10px;">
+        Coadă Printuri
+        <span style="margin-left:auto;font-size:10px;color:var(--text3);font-family:var(--mono);letter-spacing:0;">drag to reorder</span>
+      </div>
+      <div class="queue-list" id="queueList">
+        <div class="queue-empty">Niciun fișier încărcat.<br>Drop .gcode.3mf files ↑</div>
+      </div>
+    </div>
+
+    <!-- Download All -->
+    <div>
+      <button class="btn-dl-all" id="btnDownloadAll" onclick="downloadAll()" disabled>
+        ⬇ Download Toate (ZIP)
+      </button>
+    </div>
+
+
+  </div>
+</div>
+
+<!-- ═══ MODAL: EDIT SETĂRI PER FIȘIER ═══ -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="editModalTitle">Editează Setări</div>
+      <button class="modal-close" onclick="closeModal('editModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="editModalFile" style="font-family:var(--mono);font-size:11px;color:var(--text2);margin-bottom:16px;padding:8px 10px;background:var(--bg);border-radius:6px;"></div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;">Loop & Cooldown</div>
+      <div class="edit-modal-cg">
+        <div class="edit-modal-ctrl">
+          <label>Loops</label>
+          <input type="number" id="em-loops" value="5" min="1" max="9999">
+        </div>
+        <div class="edit-modal-ctrl">
+          <label>Cooldown (°C)</label>
+          <input type="number" id="em-cooldownTemp" value="25" min="15" max="40">
+        </div>
+        <div class="edit-modal-ctrl">
+          <label>Flow 1st Layer (%)</label>
+          <input type="number" id="em-firstLayerFlow" value="80" min="50" max="100">
+        </div>
+      </div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;margin-top:4px;">Bending</div>
+      <div class="edit-modal-cg">
+        <div class="edit-modal-ctrl">
+          <label>Cicluri Bend</label>
+          <input type="number" id="em-bendCycles" value="6" min="0" max="20">
+        </div>
+        <div class="edit-modal-ctrl">
+          <label>Bend Z Sus (mm)</label>
+          <input type="number" id="em-bendUp" value="235" min="200" max="256">
+        </div>
+        <div class="edit-modal-ctrl">
+          <label>Bend Z Jos (mm)</label>
+          <input type="number" id="em-bendDown" value="200" min="150" max="230">
+        </div>
+      </div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;margin-top:4px;">Push & Sweep</div>
+      <div class="edit-modal-cg">
+        <div class="edit-modal-ctrl">
+          <label>Push Height (mm)</label>
+          <input type="number" id="em-pushHeight" value="2" min="0.5" max="250" step="0.5">
+        </div>
+        <div class="edit-modal-ctrl">
+          <label>Sweep Step (mm)</label>
+          <input type="number" id="em-sweepStep" value="30" min="10" max="50">
+        </div>
+        <div class="edit-modal-ctrl">
+          <label>Sweep Lent (mm/min)</label>
+          <input type="number" id="em-sweepSlow" value="3000" min="1000" max="10000">
+        </div>
+        <div class="edit-modal-ctrl">
+          <label>Sweep Rapid (mm/min)</label>
+          <input type="number" id="em-sweepFast" value="12000" min="3000" max="20000">
+        </div>
+        <div class="edit-modal-ctrl">
+          <label>Sweep X Start (mm)</label>
+          <input type="number" id="em-sweepXStart" value="220" min="100" max="250">
+        </div>
+        <div class="edit-modal-ctrl">
+          <label>Sweep X End (mm)</label>
+          <input type="number" id="em-sweepXEnd" value="30" min="0" max="100">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('editModal')">Anulează</button>
+      <button class="btn btn-primary" onclick="saveEditAndProcess()">Salvează & Procesează</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: G-CODE PREVIEW ═══ -->
+<div class="modal-overlay" id="previewModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="previewModalTitle">Preview G-code (End Section)</div>
+      <button class="modal-close" onclick="closeModal('previewModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:11px;color:var(--text2);margin-bottom:10px;">
+        Afișează ultimele 200 linii din G-code-ul procesat. Secțiunile injectate sunt evidențiate.
+      </div>
+      <div class="gcode-preview" id="gcodePreviewContent"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('previewModal')">Închide</button>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════
+let queue = []; // Array of QueueItem
+let editingItemId = null;
+// ═══════════════════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════════════════
+const $ = id => document.getElementById(id);
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+function log(msg, cls = '') {
+  const el = $('log');
+  const ts = new Date().toLocaleTimeString('ro-RO', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  el.innerHTML += `\n<span class="l-ts">${ts}</span><span class="${cls}">${msg}</span>`;
+  el.scrollTop = el.scrollHeight;
+}
+
+function getGlobalCfg() {
+  return {
+    loops:          parseInt($('loopCountNum').value) || 5,
+    cooldownTemp:   parseInt($('cooldownTemp').value) || 25,
+    firstLayerFlow: parseInt($('firstLayerFlow').value) || 80,
+    coolFan:        $('coolFan').checked,
+    bendCycles:     parseInt($('bendCycles').value) || 6,
+    bendUp:         parseInt($('bendUp').value) || 235,
+    bendDown:       parseInt($('bendDown').value) || 200,
+    pushHeight:     parseFloat($('pushHeight').value) || 2,
+    sweepStep:      parseInt($('sweepStep').value) || 30,
+    sweepSlow:      parseInt($('sweepSlow').value) || 3000,
+    sweepFast:      parseInt($('sweepFast').value) || 12000,
+    sweepXStart:    parseInt($('sweepXStart').value) || 220,
+    sweepXEnd:      parseInt($('sweepXEnd').value) || 30,
+    centralSweep:   $('centralSweep').checked,
+    doubleSweep:    $('doubleSweep').checked,
+  };
+}
+
+function formatTime(seconds) {
+  if (!seconds || isNaN(seconds)) return '—';
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  if (h > 0) return `${h}h ${m}m`;
+  return `${m}m`;
+}
+
+function formatSize(bytes) {
+  if (bytes > 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+  return `${(bytes / 1024).toFixed(0)} KB`;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  ACCORDION
+// ═══════════════════════════════════════════════════════════
+function toggleAcc(header) {
+  header.parentElement.classList.toggle('open');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  LOOP COUNT SYNC
+// ═══════════════════════════════════════════════════════════
+function updateLoopVal(el) {
+  $('loopVal').textContent = el.value;
+  $('loopCountNum').value = el.value;
+}
+function syncLoopNum(el) {
+  const v = Math.min(9999, Math.max(1, parseInt(el.value) || 1));
+  el.value = v;
+  const sliderVal = Math.min(100, v);
+  $('loopCount').value = sliderVal;
+  $('loopVal').textContent = sliderVal < v ? v : v;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  UPLOAD
+// ═══════════════════════════════════════════════════════════
+const dropZone = $('dropZone');
+dropZone.addEventListener('click', () => $('fileInput').click());
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  handleFiles(e.dataTransfer.files);
+});
+$('fileInput').addEventListener('change', e => {
+  if (e.target.files.length) handleFiles(e.target.files);
+  e.target.value = '';
+});
+
+async function handleFiles(fileList) {
+  const files = Array.from(fileList).filter(f => f.name.endsWith('.3mf'));
+  if (!files.length) { log('⚠ Niciun fișier .3mf valid selectat', 'l-warn'); return; }
+
+  log(`Încarc ${files.length} fișier(e)...`, 'l-info');
+
+  for (const file of files) {
+    await loadFile(file);
+  }
+  renderQueue();
+  updateStats();
+}
+
+async function loadFile(file) {
+  log(`📦 ${file.name} (${formatSize(file.size)})`, 'l-info');
+  try {
+    const zip = await JSZip.loadAsync(file);
+
+    // Find gcode path
+    let gcodePath = null;
+    for (const path of Object.keys(zip.files)) {
+      if (path.match(/Metadata\/plate_\d+\.gcode$/) || (path.endsWith('.gcode') && path.includes('Metadata/'))) {
+        gcodePath = path;
+        break;
+      }
+    }
+    if (!gcodePath) {
+      log(`✗ ${file.name}: G-code nu găsit în Metadata/`, 'l-err');
+      return;
+    }
+
+    const gcode = await zip.files[gcodePath].async('string');
+    const item = createQueueItem(file, zip, gcode, gcodePath);
+    queue.push(item);
+    log(`✓ ${file.name} → ${gcode.split('\n').length} linii, înălțime=${item.detectedHeight || '?'}mm, ${item.estimatedMinutes ? item.estimatedMinutes+'min' : 'timp nedetectat'}`, 'l-ok');
+
+  } catch (err) {
+    log(`✗ Eroare la ${file.name}: ${err.message}`, 'l-err');
+  }
+}
+
+function createQueueItem(file, zip, gcode, gcodePath) {
+  const cfg = getGlobalCfg();
+
+  // Detect part height
+  const zMatches = gcode.match(/^G1[^;]*Z([\d.]+)/gm) || [];
+  const heights = zMatches
+    .map(l => { const m = l.match(/Z([\d.]+)/); return m ? parseFloat(m[1]) : 0; })
+    .filter(z => z > 0 && z < 60);
+  const detectedHeight = heights.length ? Math.max(...heights) : null;
+
+  // Auto-adjust push height if thin part
+  if (detectedHeight && detectedHeight < 5) {
+    cfg.pushHeight = Math.max(0.5, (detectedHeight - 0.5));
+    cfg.pushHeight = Math.round(cfg.pushHeight * 2) / 2; // round to 0.5
+  }
+
+  // Detect estimated time from G-code comments
+  let estimatedMinutes = null;
+  const timeMatch = gcode.match(/;\s*estimated printing time.*?=\s*(?:(\d+)h\s*)?(?:(\d+)m\s*)?(?:(\d+)s)?/i)
+    || gcode.match(/;\s*total estimated time.*?=\s*(?:(\d+)h\s*)?(?:(\d+)m)?/i);
+  if (timeMatch) {
+    const h = parseInt(timeMatch[1]) || 0;
+    const m = parseInt(timeMatch[2]) || 0;
+    const s = parseInt(timeMatch[3]) || 0;
+    estimatedMinutes = h * 60 + m + Math.ceil(s / 60);
+  }
+
+  // Detect material
+  let material = null;
+  const matMatch = gcode.match(/;\s*filament_type\s*=\s*([^\n]+)/i)
+    || gcode.match(/;\s*filament type\s*=\s*([^\n]+)/i)
+    || gcode.match(/;\s*material\s*=\s*([^\n]+)/i);
+  if (matMatch) material = matMatch[1].trim().split(/,/)[0].trim();
+
+  return {
+    id: uid(),
+    originalName: file.name,
+    originalZip: zip,
+    originalGcode: gcode,
+    gcodePath: gcodePath,
+    status: 'pending',   // pending | processing | ready | error
+    cfg: cfg,
+    processedBlob: null,
+    processedGcode: null,
+    detectedHeight: detectedHeight,
+    estimatedMinutes: estimatedMinutes,
+    material: material,
+    errorMsg: null,
+  };
+}
+
+// ═══════════════════════════════════════════════════════════
+//  RENDER QUEUE
+// ═══════════════════════════════════════════════════════════
+function renderQueue() {
+  const el = $('queueList');
+  if (queue.length === 0) {
+    el.innerHTML = '<div class="queue-empty">Niciun fișier încărcat.<br>Drop .gcode.3mf files ↑</div>';
+    return;
+  }
+
+  el.innerHTML = queue.map(item => `
+    <div class="queue-item status-${item.status}" id="qi-${item.id}" data-id="${item.id}">
+      <div class="qi-progress" style="width:${item.status==='processing'?'60':item.status==='ready'?'100':'0'}%"></div>
+      <div class="qi-header">
+        <span class="qi-drag" title="Trage pentru reordonare">⠿</span>
+        <div class="qi-info">
+          <div class="qi-name" title="${item.originalName}">${item.originalName}</div>
+          <div class="qi-meta">
+            ${statusTag(item)}
+            <span class="qi-tag accent">${item.cfg.loops}× loops</span>
+            ${item.estimatedMinutes ? `<span class="qi-tag">⏱ ${formatTime(item.cfg.loops * item.estimatedMinutes * 60 + (item.cfg.loops -1) * item.cfg.bendCycles * 2 )}</span>` : ''}
+            ${item.detectedHeight ? `<span class="qi-tag">Z ${item.detectedHeight.toFixed(1)}mm</span>` : ''}
+            ${item.material ? `<span class="qi-tag">${item.material}</span>` : ''}
+            <span class="qi-tag">push ${item.cfg.pushHeight}mm</span>
+            <span class="qi-tag">${item.cfg.cooldownTemp}°C</span>
+          </div>
+          ${item.errorMsg ? `<div style="font-size:10px;color:var(--red);margin-top:4px;font-family:var(--mono);">✗ ${item.errorMsg}</div>` : ''}
+        </div>
+        <div class="qi-actions">
+          <button class="qi-btn" onclick="moveItem('${item.id}', -1)" title="Mută sus">↑</button>
+          <button class="qi-btn" onclick="moveItem('${item.id}', 1)" title="Mută jos">↓</button>
+          <button class="qi-btn" onclick="openEdit('${item.id}')" title="Editează setări">✎</button>
+          ${item.processedGcode ? `<button class="qi-btn" onclick="openPreview('${item.id}')" title="Preview G-code">👁</button>` : ''}
+          ${item.processedBlob ? `<button class="qi-btn download" onclick="downloadItem('${item.id}')" title="Download">⬇</button>` : ''}
+          <button class="qi-btn danger" onclick="removeItem('${item.id}')" title="Șterge">✕</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // Init SortableJS
+  if (window.Sortable) {
+    Sortable.create(el, {
+      handle: '.qi-drag',
+      animation: 150,
+      ghostClass: 'sortable-ghost',
+      dragClass: 'sortable-drag',
+      onEnd(evt) {
+        const moved = queue.splice(evt.oldIndex, 1)[0];
+        queue.splice(evt.newIndex, 0, moved);
+        updateStats();
+      }
+    });
+  }
+}
+
+function statusTag(item) {
+  const map = {
+    pending:    ['yellow', 'În așteptare'],
+    processing: ['accent', 'Se procesează...'],
+    ready:      ['green',  '✓ Gata'],
+    error:      ['red',    '✗ Eroare'],
+  };
+  const [cls, label] = map[item.status] || ['', item.status];
+  return `<span class="qi-tag ${cls}">${label}</span>`;
+}
+
+function moveItem(id, dir) {
+  const idx = queue.findIndex(i => i.id === id);
+  if (idx < 0) return;
+  const newIdx = idx + dir;
+  if (newIdx < 0 || newIdx >= queue.length) return;
+  [queue[idx], queue[newIdx]] = [queue[newIdx], queue[idx]];
+  renderQueue();
+  updateStats();
+}
+
+function removeItem(id) {
+  queue = queue.filter(i => i.id !== id);
+  renderQueue();
+  updateStats();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  STATS
+// ═══════════════════════════════════════════════════════════
+function updateStats() {
+  $('statFiles').textContent = queue.length;
+  $('statTotalLoops').textContent = queue.reduce((s, i) => s + i.cfg.loops, 0);
+  $('statReady').textContent = queue.filter(i => i.status === 'ready').length;
+
+  // Total estimated time: print time × loops + (loops-1) × cooldown estimate (10 min each)
+  const totalSec = queue.reduce((s, item) => {
+    if (!item.estimatedMinutes) return s;
+    const printSec = item.estimatedMinutes * 60 * item.cfg.loops;
+    const detachSec = (item.cfg.loops - 1) * 10 * 60; // ~10min per detach cycle
+    return s + printSec + detachSec;
+  }, 0);
+  $('statTime').textContent = totalSec > 0 ? formatTime(totalSec) : '—';
+
+  const readyCount = queue.filter(i => i.status === 'ready').length;
+  $('btnDownloadAll').disabled = readyCount === 0;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  PROCESS
+// ═══════════════════════════════════════════════════════════
+async function processAll() {
+  const toProcess = queue.filter(i => i.status === 'pending' || i.status === 'error');
+  if (!toProcess.length) {
+    log('⚠ Niciun fișier de procesat. Upload fișiere noi sau setează-le pe "pending".', 'l-warn');
+    return;
+  }
+  log(`▶ Procesez ${toProcess.length} fișier(e)...`, 'l-info');
+  for (const item of toProcess) {
+    await processItem(item);
+  }
+  log('✅ Procesare completă!', 'l-ok');
+}
+
+async function processItem(item) {
+  item.status = 'processing';
+  item.errorMsg = null;
+  renderQueue();
+
+  try {
+    log(`⚙ ${item.originalName} × ${item.cfg.loops} loops...`, 'l-info');
+    const processed = processGcode(item.originalGcode, item.cfg);
+    item.processedGcode = processed;
+
+    // Pack into new .3mf
+    const newZip = await item.originalZip.generateAsync({ type: 'blob' });
+    const editZip = await JSZip.loadAsync(newZip);
+
+    // Replace gcode
+    for (const path of Object.keys(editZip.files)) {
+      if (path.endsWith('.gcode') && path.includes('Metadata/')) {
+        editZip.file(path, processed);
+        // Invalidate md5 if exists
+        const md5path = path + '.md5';
+        if (editZip.files[md5path]) editZip.file(md5path, 'evoloop-v2');
+        break;
+      }
+    }
+
+    const blob = await editZip.generateAsync({ type: 'blob' });
+    item.processedBlob = blob;
+    item.processedName = `evoloop_${item.cfg.loops}x_${item.originalName}`;
+    item.status = 'ready';
+
+    log(`✓ ${item.processedName} (${formatSize(blob.size)})`, 'l-ok');
+
+  } catch (err) {
+    item.status = 'error';
+    item.errorMsg = err.message;
+    log(`✗ Eroare: ${err.message}`, 'l-err');
+    console.error(err);
+  }
+
+  renderQueue();
+  updateStats();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  G-CODE PROCESSING
+// ═══════════════════════════════════════════════════════════
+function processGcode(gcode, cfg) {
+  const lines = gcode.split('\n');
+
+  // Find end-of-print marker
+  let endIdx = -1;
+
+  // Strategy 1: find last M620 S65535 (AMS retract)
+  for (let i = lines.length - 1; i >= 0; i--) {
+    if (lines[i].trim() === 'M620 S65535') { endIdx = i; break; }
+  }
+
+  // Strategy 2: look for known end patterns
+  if (endIdx === -1) {
+    for (let i = lines.length - 1; i >= 0; i--) {
+      if (lines[i].includes('P2S end gcode') ||
+          lines[i].includes('wait for buffer to clear') ||
+          lines[i].includes('EXECUTABLE_BLOCK_END')) {
+        endIdx = i; break;
+      }
+    }
+  }
+
+  // Strategy 3: last G1 move
+  if (endIdx === -1) {
+    for (let i = lines.length - 1; i >= 0; i--) {
+      if (lines[i].match(/^G1.*[XY]/)) { endIdx = i + 1; break; }
+    }
+  }
+
+  if (endIdx === -1) throw new Error('Nu s-a putut detecta sfârșitul printului în G-code.');
+
+  const printContent = lines.slice(0, endIdx).join('\n');
+
+  let output = '';
+
+  for (let loop = 1; loop <= cfg.loops; loop++) {
+    output += `\n; ╔══════════════════════════════════════╗\n`;
+    output += `; ║  EVOLOOP v2 — LOOP ${loop.toString().padStart(3)} / ${cfg.loops.toString().padStart(3)}            ║\n`;
+    output += `; ╚══════════════════════════════════════╝\n\n`;
+
+    // Inject first layer flow override at beginning of print content
+    if (cfg.firstLayerFlow !== 100) {
+      const flowSection = `\n; EVOLOOP: First Layer Flow Override → ${cfg.firstLayerFlow}%\nM221 S${cfg.firstLayerFlow}\n`;
+      output += flowSection;
+    }
+
+    output += printContent + '\n';
+
+    // Reset flow to 100% after first layer (before cooldown)
+    if (cfg.firstLayerFlow !== 100) {
+      output += `\n; EVOLOOP: Reset Flow\nM221 S100\n`;
+    }
+
+    output += gcCooldown(cfg);
+    output += gcBend(cfg);
+    output += gcPush(cfg);
+
+    if (loop === cfg.loops) {
+      output += gcEnd();
+    }
+
+    output += `\n; ─── LOOP ${loop} FINALIZAT ───\n\n`;
+  }
+
+  return output;
+}
+
+function gcCooldown(cfg) {
+  let g = '\n;════════════════════  EVOLOOP COOLDOWN  ════════════════════\n';
+  g += 'M400 ; wait for buffer to clear\n';
+  g += 'G92 E0 ; zero the extruder\n';
+  g += '\n; Retract filament to AMS\n';
+  g += 'M620 S65535\nT65535\nG150.2\nM621 S65535\nG150.3\n';
+  g += '\nM400 ; wait all motion done\n';
+  g += 'M1002 judge_flag timelapse_record_flag\n';
+  g += 'M622 J1\n    M991 S0 P-1 ;end smooth timelapse at safe pos\n';
+  g += '    M400 S5 ;wait for last picture to be taken\n';
+  g += 'M623  ;end of "timelapse_record_flag"\n';
+  g += '\nM140 S0 ; turn off bed\n';
+  g += 'M104 S0 ; turn off hotend\n';
+  if (cfg.coolFan) {
+    g += 'M106 P2 S255 ; remote part cooling fan ON\n';
+    g += 'M106 P3 S255 ; chamber fan ON\n';
+  }
+  g += '\n;Cooldown Start\n';
+  for (let i = 0; i < 30; i++) g += `M190 S${cfg.cooldownTemp}\n`;
+  g += ';Cooldown End\n';
+  if (cfg.coolFan) {
+    g += 'M106 P2 S0 ; cooling fan OFF\n';
+    g += 'M106 P3 S0 ; chamber fan OFF\n';
+  }
+  g += 'M140 S0\nM104 S0\n';
+  return g;
+}
+
+function gcBend(cfg) {
+  if (cfg.bendCycles === 0) return '';
+  let g = '\n;════════════════════  BENDING MOTION  ════════════════════\n';
+  g += `; ${cfg.bendCycles} cicluri (Z ${cfg.bendUp}↔${cfg.bendDown}mm)\n`;
+  for (let i = 0; i < cfg.bendCycles; i++) {
+    g += `G1 Z${cfg.bendUp} F12000  ; up #${i+1}\n`;
+    g += `G1 Z${cfg.bendDown} F12000  ; down #${i+1}\n`;
+  }
+  return g;
+}
+
+function gcPush(cfg) {
+  let g = '\n;═════════════════════  PUSH SECTION  ═════════════════════\n';
+  g += `; Z=${cfg.pushHeight}mm, sweep ${cfg.sweepXStart}→${cfg.sweepXEnd}mm, step ${cfg.sweepStep}mm\n`;
+
+  // Slow sweep
+  g += `G1 Z${cfg.pushHeight.toFixed(2)} F10000\nM400\n`;
+
+  if (cfg.centralSweep) {
+    g += `; --- central sweeps ---\n`;
+    g += `G1 X125 F${cfg.sweepSlow}\nG1 Y250 F${cfg.sweepSlow}\nG1 Y0 F${cfg.sweepSlow}\n`;
+    g += `G1 Y250 F${cfg.sweepSlow}\nG1 Y0 F${cfg.sweepSlow}\n`;
+  }
+
+  g += `; --- rake slow (dreapta→stânga) ---\nG1 Y250 F${cfg.sweepSlow}\n`;
+  for (let x = cfg.sweepXStart; x >= cfg.sweepXEnd; x -= cfg.sweepStep) {
+    g += `G1 X${x} F${cfg.sweepSlow}\nG1 Y0 F${cfg.sweepSlow}\nG1 Y250 F${cfg.sweepSlow}\n`;
+  }
+
+  if (cfg.doubleSweep) {
+    g += `\n; --- rake rapid ---\nG1 Y250 F${cfg.sweepFast}\nM400\n`;
+    g += `G1 X${cfg.sweepXStart} F${cfg.sweepFast}\nM400\n`;
+    g += `G1 Z${cfg.pushHeight.toFixed(2)} F12000\nM400\n`;
+    g += `G1 Y250 F${cfg.sweepFast}\n`;
+    for (let x = cfg.sweepXStart; x >= cfg.sweepXEnd; x -= cfg.sweepStep) {
+      g += `G1 X${x} F${cfg.sweepFast}\nG1 Y0 F${cfg.sweepFast}\nG1 Y250 F${cfg.sweepFast}\n`;
+    }
+  }
+
+  return g;
+}
+
+function gcEnd() {
+  let g = '\n;═════════════════════  FINAL END GCODE  ═════════════════════\n';
+  g += 'M73 P100 R0\n';
+  g += 'G1 X65 Y245 F12000\nG1 Y265 F3000\n';
+  g += 'M106 S0\nM106 P2 S0\nM106 P3 S0\nM106 P10 S0\n';
+  g += 'M400\nM17 S\nM17 Z0.4\nG1 Z20.2 F600\nG1 Z20.2\nM400 P100\nM17 R\n';
+  g += 'M220 S100\nM201.2 K1.0\nM73.2 R1.0\n';
+  g += 'M1002 set_gcode_claim_speed_level : 0\nM1015.3 S0\nM1015.4 S0 K0\n';
+  g += ';=====printer finish air purification=========\n';
+  g += 'M622.1 S0\nM1002 judge_flag print_finish_air_filt_flag\n';
+  g += 'M622 J1\nM1002 gcode_claim_action : 66\nM145 P1\nM106 P2 S255\nM400 S180\nM106 P2 S0\nM623\n';
+  g += 'M622 J2\nM1002 gcode_claim_action : 66\nM145 P0\nM106 P3 S255\nM400 S180\nM106 P3 S0\nM623\n';
+  g += ';=====printer finish air purification=========\n';
+  g += ';=====printer finish sound=========\n';
+  g += 'M17\nM400 S1\nM1006 S1\n';
+  g += 'M1006 A53 B10 L50 C53 D10 M50 E53 F10 N50\n';
+  g += 'M1006 A57 B10 L50 C57 D10 M50 E57 F10 N50\n';
+  g += 'M1006 A0 B15 L0 C0 D15 M0 E0 F15 N0\n';
+  g += 'M1006 A53 B10 L50 C53 D10 M50 E53 F10 N50\n';
+  g += 'M1006 A57 B10 L50 C57 D10 M50 E57 F10 N50\n';
+  g += 'M1006 A0 B15 L0 C0 D15 M0 E0 F15 N0\n';
+  g += 'M1006 A48 B10 L50 C48 D10 M50 E48 F10 N50\n';
+  g += 'M1006 A0 B15 L0 C0 D15 M0 E0 F15 N0\n';
+  g += 'M1006 A60 B10 L50 C60 D10 M50 E60 F10 N50\n';
+  g += 'M1006 W\n';
+  g += ';=====printer finish sound=========\n';
+  g += 'M400\nM18\nM104 S0\nM140 S0\nM73 P100 R0\n';
+  g += '; EXECUTABLE_BLOCK_END\n';
+  return g;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  DOWNLOAD
+// ═══════════════════════════════════════════════════════════
+function downloadItem(id) {
+  const item = queue.find(i => i.id === id);
+  if (!item || !item.processedBlob) return;
+  const url = URL.createObjectURL(item.processedBlob);
+  const a = document.createElement('a');
+  a.href = url; a.download = item.processedName; a.click();
+  URL.revokeObjectURL(url);
+  log(`⬇ Descărcat: ${item.processedName}`, 'l-ok');
+}
+
+async function downloadAll() {
+  const ready = queue.filter(i => i.status === 'ready' && i.processedBlob);
+  if (!ready.length) return;
+
+  if (ready.length === 1) {
+    downloadItem(ready[0].id);
+    return;
+  }
+
+  log('📦 Creez ZIP batch...', 'l-info');
+  const zip = new JSZip();
+  ready.forEach(f => zip.file(f.processedName, f.processedBlob));
+  const blob = await zip.generateAsync({ type: 'blob' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `evoloop_batch_${Date.now()}.zip`; a.click();
+  URL.revokeObjectURL(url);
+  log(`✓ Batch ZIP descărcat: ${ready.length} fișiere`, 'l-ok');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  MODAL: EDIT PER-FILE SETTINGS
+// ═══════════════════════════════════════════════════════════
+function openEdit(id) {
+  const item = queue.find(i => i.id === id);
+  if (!item) return;
+  editingItemId = id;
+
+  $('editModalTitle').textContent = 'Editează Setări';
+  $('editModalFile').textContent = `📦 ${item.originalName}`;
+
+  const c = item.cfg;
+  $('em-loops').value         = c.loops;
+  $('em-cooldownTemp').value  = c.cooldownTemp;
+  $('em-firstLayerFlow').value= c.firstLayerFlow;
+  $('em-bendCycles').value    = c.bendCycles;
+  $('em-bendUp').value        = c.bendUp;
+  $('em-bendDown').value      = c.bendDown;
+  $('em-pushHeight').value    = c.pushHeight;
+  $('em-sweepStep').value     = c.sweepStep;
+  $('em-sweepSlow').value     = c.sweepSlow;
+  $('em-sweepFast').value     = c.sweepFast;
+  $('em-sweepXStart').value   = c.sweepXStart;
+  $('em-sweepXEnd').value     = c.sweepXEnd;
+
+  $('editModal').classList.add('open');
+}
+
+function saveEditAndProcess() {
+  const item = queue.find(i => i.id === editingItemId);
+  if (!item) return;
+
+  item.cfg = {
+    ...item.cfg,
+    loops:          parseInt($('em-loops').value)          || 5,
+    cooldownTemp:   parseInt($('em-cooldownTemp').value)   || 25,
+    firstLayerFlow: parseInt($('em-firstLayerFlow').value) || 80,
+    bendCycles:     parseInt($('em-bendCycles').value)     || 6,
+    bendUp:         parseInt($('em-bendUp').value)         || 235,
+    bendDown:       parseInt($('em-bendDown').value)       || 200,
+    pushHeight:     parseFloat($('em-pushHeight').value)   || 2,
+    sweepStep:      parseInt($('em-sweepStep').value)      || 30,
+    sweepSlow:      parseInt($('em-sweepSlow').value)      || 3000,
+    sweepFast:      parseInt($('em-sweepFast').value)      || 12000,
+    sweepXStart:    parseInt($('em-sweepXStart').value)    || 220,
+    sweepXEnd:      parseInt($('em-sweepXEnd').value)      || 30,
+  };
+
+  item.status = 'pending';
+  item.processedBlob = null;
+  item.processedGcode = null;
+  closeModal('editModal');
+  processItem(item);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  MODAL: G-CODE PREVIEW
+// ═══════════════════════════════════════════════════════════
+function openPreview(id) {
+  const item = queue.find(i => i.id === id);
+  if (!item || !item.processedGcode) return;
+
+  $('previewModalTitle').textContent = `Preview: ${item.processedName || item.originalName}`;
+
+  // Show last ~200 lines
+  const lines = item.processedGcode.split('\n');
+  const preview = lines.slice(Math.max(0, lines.length - 200)).join('\n');
+  $('gcodePreviewContent').innerHTML = highlightGcode(preview);
+
+  $('previewModal').classList.add('open');
+}
+
+function highlightGcode(text) {
+  return text.split('\n').map(line => {
+    const escaped = line.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    if (line.startsWith('; ╔') || line.startsWith('; ║') || line.startsWith('; ╚') ||
+        line.includes('EVOLOOP') || line.includes('═══')) {
+      return `<span class="gc-section">${escaped}</span>`;
+    }
+    if (line.startsWith(';')) return `<span class="gc-comment">${escaped}</span>`;
+    if (line.match(/^[GMT]\d/)) {
+      // Highlight injected sections
+      const injectCmds = ['M190','M140','M104','M106','G1 Z','M620','M621','M622','M623','M991','M1002'];
+      const isInject = injectCmds.some(c => line.startsWith(c));
+      if (isInject) return `<span class="gc-inject gc-cmd">${escaped}</span>`;
+      return `<span class="gc-cmd">${escaped}</span>`;
+    }
+    return escaped;
+  }).join('\n');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  MODAL HELPERS
+// ═══════════════════════════════════════════════════════════
+function closeModal(id) {
+  $(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
+});
+
+
+// ═══════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════
+renderQueue();
+updateStats();
+log('EvoLoop v2 · EvoDigiline · Bambu Lab P2S', 'l-info');
+log('Încarcă .gcode.3mf exportat din Bambu Studio (File → Export plate sliced file)', 'l-info');
+</script>
+</body>
+</html>
