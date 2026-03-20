@@ -889,6 +889,18 @@ input[type="range"]::-webkit-slider-thumb {
       </button>
     </div>
 
+    <!-- Print Schedule -->
+    <div id="printScheduleWrap" style="display:none;">
+      <div class="section-title" style="margin-bottom:10px;margin-top:4px;">
+        Print Schedule
+        <span style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+          <span id="schedClockBadge" style="font-size:10px;color:var(--text3);font-family:var(--mono);"></span>
+          <button onclick="schedStartNow()" style="font-size:10px;padding:3px 10px;border-radius:5px;border:1px solid var(--border2);background:var(--surface3);color:var(--text2);cursor:pointer;font-family:var(--mono);">▶ Start acum</button>
+          <button onclick="schedReset()" style="font-size:10px;padding:3px 8px;border-radius:5px;border:1px solid var(--border2);background:var(--surface3);color:var(--text3);cursor:pointer;font-family:var(--mono);">✕</button>
+        </span>
+      </div>
+      <div id="printScheduleList" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
 
   </div>
 </div>
@@ -1133,8 +1145,12 @@ function createQueueItem(file, zip, gcode, gcodePath) {
 
   // Auto-adjust push height if thin part
   if (detectedHeight && detectedHeight < 5) {
-    cfg.pushHeight = Math.max(0.5, (detectedHeight - 0.5));
-    cfg.pushHeight = Math.round(cfg.pushHeight * 2) / 2; // round to 0.5
+    if (detectedHeight < 3) {
+      cfg.pushHeight = 0.8; // very thin parts: sweep low but safe above plate
+    } else {
+      cfg.pushHeight = Math.max(0.5, (detectedHeight - 0.5));
+      cfg.pushHeight = Math.round(cfg.pushHeight * 2) / 2; // round to 0.5
+    }
   }
 
   // Detect estimated time from G-code comments
@@ -1274,6 +1290,87 @@ function updateStats() {
 
   const readyCount = queue.filter(i => i.status === 'ready').length;
   $('btnDownloadAll').disabled = readyCount === 0;
+  renderSchedule();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  PRINT SCHEDULE
+// ═══════════════════════════════════════════════════════════
+let schedStartTime = null;
+let schedInterval  = null;
+
+function schedStartNow() {
+  schedStartTime = Date.now();
+  $('schedClockBadge').textContent = 'Live';
+  if (schedInterval) clearInterval(schedInterval);
+  schedInterval = setInterval(renderSchedule, 10000);
+  renderSchedule();
+}
+
+function schedReset() {
+  schedStartTime = null;
+  if (schedInterval) clearInterval(schedInterval);
+  schedInterval = null;
+  $('schedClockBadge').textContent = '';
+  renderSchedule();
+}
+
+function renderSchedule() {
+  const ready = queue.filter(i => i.status === 'ready');
+  const wrap = $('printScheduleWrap');
+  wrap.style.display = ready.length > 0 ? 'block' : 'none';
+  if (!ready.length) return;
+
+  const DETACH_SEC = 10 * 60; // 10 min per ejection cycle
+  let cursor = schedStartTime || null;
+  const now = Date.now();
+  const el = $('printScheduleList');
+
+  el.innerHTML = ready.map((item, idx) => {
+    const loopSec  = (item.estimatedMinutes || 0) * 60;
+    const totalSec = loopSec * item.cfg.loops + Math.max(0, item.cfg.loops - 1) * DETACH_SEC;
+    const startMs  = cursor;
+    const endMs    = cursor ? cursor + totalSec * 1000 : null;
+    cursor = endMs ? endMs + 2000 : null;
+
+    // Determine live state
+    let liveLabel = '';
+    let liveColor = 'var(--text3)';
+    let liveLoop  = null;
+    if (schedStartTime && startMs && now >= startMs) {
+      if (endMs && now < endMs) {
+        liveColor = 'var(--accent)';
+        // Which loop?
+        const elapsed = (now - startMs) / 1000;
+        const loopWithDetach = loopSec + DETACH_SEC;
+        liveLoop = Math.min(Math.floor(elapsed / loopWithDetach) + 1, item.cfg.loops);
+        liveLabel = `Loop ${liveLoop}/${item.cfg.loops}`;
+      } else if (endMs && now >= endMs) {
+        liveColor = 'var(--green)';
+        liveLabel = 'Finalizat';
+      }
+    }
+
+    const fmtTime = ms => {
+      if (!ms) return '—';
+      const d = new Date(ms);
+      return d.toLocaleTimeString('ro-RO', {hour:'2-digit',minute:'2-digit'});
+    };
+
+    return `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);${liveColor==='var(--accent)'?'border-color:rgba(255,107,43,0.4);':''}">
+      <div style="font-family:var(--mono);font-size:13px;color:var(--text3);min-width:20px;">#${idx+1}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:12px;font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);">${item.originalName}</div>
+        <div style="font-size:10px;color:var(--text2);margin-top:2px;">
+          ${item.cfg.loops}× loops &nbsp;·&nbsp; ${formatTime(totalSec)}
+          ${startMs ? `&nbsp;·&nbsp; ${fmtTime(startMs)} → ${fmtTime(endMs)}` : ''}
+        </div>
+      </div>
+      <div style="font-family:var(--mono);font-size:11px;font-weight:600;color:${liveColor};min-width:80px;text-align:right;">
+        ${liveLabel || (schedStartTime ? (startMs && now < startMs ? 'În așteptare' : '') : '—')}
+      </div>
+    </div>`;
+  }).join('');
 }
 
 // ═══════════════════════════════════════════════════════════
